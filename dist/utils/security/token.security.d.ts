@@ -35,11 +35,11 @@ export declare const decodeToken: ({ authorization, tokenType, }: {
     authorization: string;
     tokenType?: TokenEnum;
 }) => Promise<{
-    user: (import("mongoose").Document<unknown, {}, import("../../models/user.model").IUser, {}, {}> & import("../../models/user.model").IUser & Required<{
+    user: (import("mongoose").Document<unknown, {}, import("mongoose").FlattenMaps<import("../../models").IUser>, {}, {}> & import("mongoose").FlattenMaps<import("../../models").IUser> & Required<{
         _id: import("mongoose").Types.ObjectId;
     }> & {
         __v: number;
-    }) | (import("mongoose").Document<unknown, {}, import("mongoose").FlattenMaps<import("../../models/user.model").IUser>, {}, {}> & import("mongoose").FlattenMaps<import("../../models/user.model").IUser> & Required<{
+    }) | (import("mongoose").Document<unknown, {}, import("../../models").IUser, {}, {}> & import("../../models").IUser & Required<{
         _id: import("mongoose").Types.ObjectId;
     }> & {
         __v: number;

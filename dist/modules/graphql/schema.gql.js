@@ -2,20 +2,23 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.schema = void 0;
 const graphql_1 = require("graphql");
-const user_schema_gql_1 = require("../user/user.schema.gql");
+const user_1 = require("../user");
+const post_1 = require("../post");
 const query = new graphql_1.GraphQLObjectType({
     name: "SchemaQuery",
     description: "optional text",
     fields: {
-        ...user_schema_gql_1.userGQLSchema.registerQuery()
-    }
+        ...user_1.userGQLSchema.registerQuery(),
+        ...post_1.postGqlSchema.registerQuery(),
+    },
 });
 const mutation = new graphql_1.GraphQLObjectType({
     name: "SchemaMutation",
     description: "hold all SchemaMutation fields",
     fields: {
-        ...user_schema_gql_1.userGQLSchema.registerMutation()
-    }
+        ...user_1.userGQLSchema.registerMutation(),
+        ...post_1.postGqlSchema.registerMutation(),
+    },
 });
 exports.schema = new graphql_1.GraphQLSchema({ query, mutation });
 //# sourceMappingURL=schema.gql.js.map

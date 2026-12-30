@@ -1,11 +1,14 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.hardDelete = exports.restoreAccount = exports.freezeAccount = exports.logout = exports.changeRole = exports.acceptFriendRequest = exports.sendFriendRequest = void 0;
+exports.hardDelete = exports.restoreAccount = exports.freezeAccount = exports.logout = exports.changeRole = exports.acceptFriendRequest = exports.sendFriendRequest = exports.welcome = void 0;
 const zod_1 = require("zod");
 const token_security_1 = require("../../utils/security/token.security");
 const mongoose_1 = require("mongoose");
 const validation_middleware_1 = require("../../middleware/validation.middleware");
 const models_1 = require("../../models");
+exports.welcome = zod_1.z.strictObject({
+    name: zod_1.z.string().min(2),
+});
 exports.sendFriendRequest = {
     params: zod_1.z.strictObject({
         userId: validation_middleware_1.generalFields.id

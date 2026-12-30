@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.addFollower = exports.search = exports.allUsers = exports.wellcome = exports.GraphQLOneUserResponse = exports.GraphQLGenderEnum = void 0;
+exports.addFollower = exports.search = exports.allUsers = exports.welcome = exports.GraphQLOneUserResponse = exports.GraphQLRoleEnum = exports.GraphQLProviderEnum = exports.GraphQLGenderEnum = void 0;
 const graphql_1 = require("graphql");
 const models_1 = require("../../models");
 const teypes_gql_1 = require("../graphql/teypes.gql");
@@ -11,20 +11,58 @@ exports.GraphQLGenderEnum = new graphql_1.GraphQLEnumType({
         female: { value: models_1.GenderEnum.female },
     },
 });
+exports.GraphQLProviderEnum = new graphql_1.GraphQLEnumType({
+    name: "GraphQLProviderEnum",
+    values: {
+        google: { value: models_1.ProviderEnum.GOOGLE },
+        system: { value: models_1.ProviderEnum.SYSTEM },
+    },
+});
+exports.GraphQLRoleEnum = new graphql_1.GraphQLEnumType({
+    name: "GraphQLRoleEnum",
+    values: {
+        superAdmin: { value: models_1.RoleEnum.superAdmin },
+        admin: { value: models_1.RoleEnum.admin },
+        user: { value: models_1.RoleEnum.user },
+    },
+});
 exports.GraphQLOneUserResponse = new graphql_1.GraphQLObjectType({
     name: "OneUserResponse",
     fields: {
-        id: { type: graphql_1.GraphQLID },
-        name: {
-            type: new graphql_1.GraphQLNonNull(graphql_1.GraphQLString),
-            description: "userName",
+        _id: { type: graphql_1.GraphQLID },
+        firstName: { type: new graphql_1.GraphQLNonNull(graphql_1.GraphQLString) },
+        lastName: { type: graphql_1.GraphQLString },
+        username: {
+            type: graphql_1.GraphQLString,
+            resolve: (parent) => {
+                return parent.gender === models_1.GenderEnum.male ? `Mr:${parent.username}` : `Miss:${parent.username}`;
+            }
         },
         email: { type: graphql_1.GraphQLString },
+        confirmEmailOtp: { type: graphql_1.GraphQLString },
+        confirmedAt: { type: graphql_1.GraphQLString },
+        password: { type: graphql_1.GraphQLString },
+        resetPasswordOtp: { type: graphql_1.GraphQLString },
+        changeCredentialsTime: { type: graphql_1.GraphQLString },
+        phone: { type: graphql_1.GraphQLString },
+        address: { type: graphql_1.GraphQLString },
+        profileImage: { type: graphql_1.GraphQLString },
+        temProfileImage: { type: graphql_1.GraphQLString },
+        coverImages: { type: new graphql_1.GraphQLList(graphql_1.GraphQLString) },
         gender: { type: exports.GraphQLGenderEnum },
-        followers: { type: new graphql_1.GraphQLList(graphql_1.GraphQLID) },
+        role: { type: exports.GraphQLRoleEnum },
+        provider: { type: exports.GraphQLProviderEnum },
+        freezedAt: { type: graphql_1.GraphQLString },
+        freezedBy: { type: graphql_1.GraphQLID },
+        restoredAt: { type: graphql_1.GraphQLString },
+        restoredBy: { type: graphql_1.GraphQLID },
+        friends: { type: new graphql_1.GraphQLList(graphql_1.GraphQLID) },
+        blockList: { type: new graphql_1.GraphQLList(graphql_1.GraphQLID) },
+        createdAt: { type: graphql_1.GraphQLString },
+        updatedAt: { type: graphql_1.GraphQLString },
     },
 });
-exports.wellcome = new graphql_1.GraphQLNonNull(graphql_1.GraphQLString);
+exports.welcome = new graphql_1.GraphQLNonNull(graphql_1.GraphQLString);
 exports.allUsers = new graphql_1.GraphQLList(exports.GraphQLOneUserResponse);
 exports.search = (0, teypes_gql_1.GraphQlUniformResponse)({
     name: "searchUser",

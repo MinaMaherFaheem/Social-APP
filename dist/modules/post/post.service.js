@@ -1,37 +1,37 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.postService = exports.postAvailability = void 0;
-const post_model_1 = require("./../../models/post.model");
+exports.postService = exports.PostService = exports.postAvailability = void 0;
 const success_response_1 = require("../../utils/response/success.response");
 const repository_1 = require("../../DB/repository");
-const post_model_2 = require("../../models/post.model");
+const post_model_1 = require("../../models/post.model");
 const user_model_1 = require("../../models/user.model");
 const error_reponse_1 = require("../../utils/response/error.reponse");
 const uuid_1 = require("uuid");
 const s3_config_1 = require("../../utils/multer/s3.config");
 const mongoose_1 = require("mongoose");
 const geteway_1 = require("../geteway");
-const postAvailability = (req) => {
+const graphql_1 = require("graphql");
+const postAvailability = (user) => {
     return [
-        { availability: post_model_2.AvailabilityEnum.public },
+        { availability: post_model_1.AvailabilityEnum.public },
         {
-            availability: post_model_2.AvailabilityEnum.onlyMe,
-            createdBy: req.user?._id
+            availability: post_model_1.AvailabilityEnum.onlyMe,
+            createdBy: user._id
         },
         {
-            availability: post_model_2.AvailabilityEnum.friends,
-            createdBy: { $in: [...(req.user?.friends || []), req.user?._id] }
+            availability: post_model_1.AvailabilityEnum.friends,
+            createdBy: { $in: [...(user.friends || []), user._id] }
         },
         {
-            availability: { $ne: post_model_2.AvailabilityEnum.onlyMe },
-            tags: { $in: req.user?._id }
+            availability: { $ne: post_model_1.AvailabilityEnum.onlyMe },
+            tags: { $in: user._id }
         },
     ];
 };
 exports.postAvailability = postAvailability;
 class PostService {
     userModel = new repository_1.UserRepository(user_model_1.UserModel);
-    postModel = new repository_1.PostRepository(post_model_2.PostModel);
+    postModel = new repository_1.PostRepository(post_model_1.PostModel);
     constructor() { }
     createPost = async (req, res) => {
         if (req.body.tags?.length &&
@@ -149,7 +149,7 @@ class PostService {
         const post = await this.postModel.findOneAndUpdate({
             filter: {
                 _id: postId,
-                $or: (0, exports.postAvailability)(req)
+                $or: (0, exports.postAvailability)(req.user)
             },
             update
         });
@@ -165,7 +165,7 @@ class PostService {
         let { page, size } = req.query;
         const posts = await this.postModel.paginate({
             filter: {
-                $or: (0, exports.postAvailability)(req)
+                $or: (0, exports.postAvailability)(req.user)
             },
             options: {
                 populate: [
@@ -201,6 +201,71 @@ class PostService {
         });
         return (0, success_response_1.successResponse)({ res, data: { posts } });
     };
+    allPosts = async ({ page, size }, authUser) => {
+        const posts = await this.postModel.paginate({
+            filter: {
+                $or: (0, exports.postAvailability)(authUser)
+            },
+            options: {
+                populate: [
+                    {
+                        path: "comments",
+                        match: {
+                            commentId: { $exists: false },
+                            freezedAt: { $exists: false }
+                        },
+                        populate: [
+                            {
+                                path: "reply",
+                                match: {
+                                    commentId: { $exists: false },
+                                    freezedAt: { $exists: false }
+                                },
+                                populate: [
+                                    {
+                                        path: "reply",
+                                        match: {
+                                            commentId: { $exists: false },
+                                            freezedAt: { $exists: false }
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        path: "createdBy"
+                    }
+                ]
+            },
+            page,
+            size
+        });
+        return posts;
+    };
+    likeGraphPost = async ({ postId, action }, authUser) => {
+        let update = {
+            $addToSet: { likes: authUser._id }
+        };
+        if (action === post_model_1.LikeActionEnum.unlike) {
+            update = { $pull: { likes: authUser._id } };
+        }
+        const post = await this.postModel.findOneAndUpdate({
+            filter: {
+                _id: postId,
+                $or: (0, exports.postAvailability)(authUser)
+            },
+            update
+        });
+        if (!post) {
+            throw new graphql_1.GraphQLError("invalid postId or post nit exist", { extensions: { statusCode: 404 } });
+        }
+        if (action != post_model_1.LikeActionEnum.unlike) {
+            (0, geteway_1.getIo)().to(geteway_1.connectedSockets.get(post.createdBy.toString())).emit("likePost", { postId, userId: authUser._id });
+        }
+        return post;
+    };
 }
+exports.PostService = PostService;
 exports.postService = new PostService();
 //# sourceMappingURL=post.service.js.map

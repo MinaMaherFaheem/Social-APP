@@ -4,6 +4,7 @@ import { ZodType } from "zod";
 type KeyReqType = keyof Request;
 type SchemaType = Partial<Record<KeyReqType, ZodType>>;
 export declare const validation: (schema: SchemaType) => (req: Request, res: Response, next: NextFunction) => NextFunction;
+export declare const graphValidation: <T = any>(schema: ZodType, args: T) => Promise<void>;
 export declare const generalFields: {
     username: z.ZodString;
     email: z.ZodEmail;

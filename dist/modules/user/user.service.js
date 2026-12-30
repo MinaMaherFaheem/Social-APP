@@ -304,12 +304,15 @@ class UserService {
         await (0, token_security_1.createRevokeToken)(req.decoded);
         return (0, success_response_1.successResponse)({ res, statusCode: 201, data: { credentials } });
     };
-    wellcome = () => {
+    welcome = (user) => {
         return "Hello graphql";
     };
-    allUsers = (args) => {
-        return users.filter((ele) => {
-            ele.name === args.name && ele.gender === args.gender;
+    allUsers = async (args, authUser) => {
+        return await this.userModel.find({
+            filter: {
+                _id: { $ne: authUser._id },
+                gender: args.gender
+            }
         });
     };
     search = (args) => {

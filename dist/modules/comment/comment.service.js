@@ -17,7 +17,7 @@ class CommentService {
             filter: {
                 _id: postId,
                 allowComments: models_1.AllowCommentsEnum.allow,
-                $or: (0, post_1.postAvailability)(req)
+                $or: (0, post_1.postAvailability)(req.user)
             }
         });
         if (!post) {
@@ -64,7 +64,7 @@ class CommentService {
                         path: "postId",
                         match: {
                             allowComments: models_1.AllowCommentsEnum.allow,
-                            $or: (0, post_1.postAvailability)(req)
+                            $or: (0, post_1.postAvailability)(req.user)
                         }
                     }
                 ]

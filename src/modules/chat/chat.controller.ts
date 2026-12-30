@@ -23,7 +23,7 @@ router.get("/group/:groupId",
 
 router.post("/group",
   authentication(),
-  cloudFileUpload(validation: fileValidation.image).single("attachment"),
+  cloudFileUpload({validation: fileValidation.image}).single("attachment"),
   validation(validators.createChattingGroup),
   chatService.createChattingGroup
 );

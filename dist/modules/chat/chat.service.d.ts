@@ -1,4 +1,5 @@
-import { IAuthSocket } from '../geteway';
+import type { Request, Response } from "express";
+import { IAuthSocket } from "../geteway";
 export declare class ChatService {
     private userModel;
     private chatModel;
@@ -10,21 +11,21 @@ export declare class ChatService {
         message: string;
         socket: IAuthSocket;
     }) => void;
-    sendMessage: ({ data, socket }: {
+    sendMessage: ({ data, socket, }: {
         data: {
             sendTo: string;
             content: string;
         };
         socket: IAuthSocket;
     }) => Promise<void>;
-    sendGroupMessage: ({ data, socket }: {
+    sendGroupMessage: ({ data, socket, }: {
         data: {
             groupId: string;
             content: string;
         };
         socket: IAuthSocket;
     }) => Promise<void>;
-    joinRoomGroup: ({ data, socket }: {
+    joinRoomGroup: ({ data, socket, }: {
         data: {
             roomId: string;
         };

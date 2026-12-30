@@ -5,10 +5,16 @@ declare class UserGQLSchema {
         sayHi: {
             type: import("graphql").GraphQLNonNull<import("graphql").GraphQLScalarType<string, string>>;
             description: string;
-            resolve: (parent: unknown, args: any) => string;
+            resolve: (parent: unknown, args: {
+                name: string;
+            }, context: import("../graphql/schema.interface.gql").IAuthGraph) => Promise<string>;
         };
         allUsers: {
-            type: import("graphql").GraphQLList<import("graphql").GraphQLObjectType<any, any>>;
+            type: import("graphql").GraphQLList<import("graphql").GraphQLObjectType<import("mongoose").Document<unknown, {}, import("../../models").IUser, {}, {}> & import("../../models").IUser & Required<{
+                _id: import("mongoose").Types.ObjectId;
+            }> & {
+                __v: number;
+            }, any>>;
             args: {
                 name: {
                     type: import("graphql").GraphQLNonNull<import("graphql").GraphQLScalarType<string, string>>;
@@ -18,9 +24,8 @@ declare class UserGQLSchema {
                 };
             };
             resolve: (parent: unknown, args: {
-                name: string;
                 gender: import("../../models").GenderEnum;
-            }) => import("./user.service").IUser[];
+            }, context: import("../graphql/schema.interface.gql").IAuthGraph) => Promise<import("../../models").HUserDocument[]>;
         };
         searchUser: {
             type: import("graphql").GraphQLOutputType;
@@ -41,7 +46,11 @@ declare class UserGQLSchema {
     };
     registerMutation: () => {
         addFollower: {
-            type: import("graphql").GraphQLList<import("graphql").GraphQLObjectType<any, any>>;
+            type: import("graphql").GraphQLList<import("graphql").GraphQLObjectType<import("mongoose").Document<unknown, {}, import("../../models").IUser, {}, {}> & import("../../models").IUser & Required<{
+                _id: import("mongoose").Types.ObjectId;
+            }> & {
+                __v: number;
+            }, any>>;
             args: {
                 friendId: {
                     type: import("graphql").GraphQLNonNull<import("graphql").GraphQLScalarType<number, number>>;
@@ -57,6 +66,6 @@ declare class UserGQLSchema {
         };
     };
 }
-export declare const userGQLSchema: UserGQLSchema;
-export {};
+declare const _default: UserGQLSchema;
+export default _default;
 //# sourceMappingURL=user.schema.gql.d.ts.map

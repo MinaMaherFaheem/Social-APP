@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { LogoutEnum } from "../../utils/security/token.security";
 import { RoleEnum } from "../../models";
+export declare const welcome: z.ZodObject<{
+    name: z.ZodString;
+}, z.core.$strict>;
 export declare const sendFriendRequest: {
     params: z.ZodObject<{
         userId: z.ZodString;

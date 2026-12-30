@@ -43,6 +43,6 @@ const chatService = new chat_service_1.ChatService();
 const router = (0, express_1.Router)({ mergeParams: true });
 router.get("/", (0, authentication_middleware_1.authentication)(), (0, validation_middleware_1.validation)(validators.getChat), chatService.getChat);
 router.get("/group/:groupId", (0, authentication_middleware_1.authentication)(), (0, validation_middleware_1.validation)(validators.getChattingGroup), chatService.getChattingGroup);
-router.post("/group", (0, authentication_middleware_1.authentication)(), (0, cloud_multer_1.cloudFileUpload)(validation_middleware_1.validation, cloud_multer_1.fileValidation.image).single("attachment"), (0, validation_middleware_1.validation)(validators.createChattingGroup), chatService.createChattingGroup);
+router.post("/group", (0, authentication_middleware_1.authentication)(), (0, cloud_multer_1.cloudFileUpload)({ validation: cloud_multer_1.fileValidation.image }).single("attachment"), (0, validation_middleware_1.validation)(validators.createChattingGroup), chatService.createChattingGroup);
 exports.default = router;
 //# sourceMappingURL=chat.controller.js.map

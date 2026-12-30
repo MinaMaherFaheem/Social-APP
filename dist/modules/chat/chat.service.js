@@ -1,11 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ChatService = void 0;
-{
-    Request, Response;
-}
-from;
-'express';
 const mongoose_1 = require("mongoose");
 const repository_1 = require("../../DB/repository");
 const models_1 = require("../../models");
@@ -23,7 +18,9 @@ class ChatService {
         const chat = await this.chatModel.findOneChat({
             filter: {
                 group: { $exists: false },
-                participants: { $all: [mongoose_1.Types.ObjectId.createFromHexString(userId), req.user?._id] },
+                participants: {
+                    $all: [mongoose_1.Types.ObjectId.createFromHexString(userId), req.user?._id],
+                },
             },
             page: req.query.page,
             size: req.query.size,
@@ -31,9 +28,9 @@ class ChatService {
                 populate: [
                     {
                         path: "participants",
-                    }
-                ]
-            }
+                    },
+                ],
+            },
         });
         if (!chat) {
             throw new error_reponse_1.NotFoundException("no matching result");
@@ -46,7 +43,7 @@ class ChatService {
             filter: {
                 group: { $exists: true },
                 participants: { $in: req.user?._id },
-                _id: groupId
+                _id: groupId,
             },
             page: req.query.page,
             size: req.query.size,
@@ -61,8 +58,8 @@ class ChatService {
                     {
                         path: "messages.createdBy",
                     },
-                ]
-            }
+                ],
+            },
         });
         if (!chat) {
             throw new error_reponse_1.NotFoundException("no matching result");
@@ -70,7 +67,6 @@ class ChatService {
         return (0, success_response_1.successResponse)({ res, data: { chat } });
     };
     createChattingGroup = async (req, res) => {
-        const { userId } = req.body;
         const chackParticipants = await this.userModel.find({
             filter: {
                 _id: { $in: req.body.participants },
@@ -85,17 +81,19 @@ class ChatService {
         if (req.file) {
             group_image = await (0, s3_config_1.uploadFile)({
                 file: req.file,
-                path: `chat/${roomId}`
+                path: `chat/${roomId}`,
             });
         }
         const [chat] = (await this.chatModel.create({
-            data: [{
+            data: [
+                {
                     createdBy: req.user?._id,
                     group_image: group_image,
                     group: req.body.group,
                     roomId,
-                    participants: [...req.body.participants, req.user?._id]
-                }]
+                    participants: [...req.body.participants, req.user?._id],
+                },
+            ],
         })) || [];
         if (!chat) {
             throw new error_reponse_1.BadRequestException("fail to generate this chatting group");
@@ -105,15 +103,15 @@ class ChatService {
     sayHi = ({ message, socket }) => {
         console.log({ message });
     };
-    sendMessage = async ({ data, socket }) => {
+    sendMessage = async ({ data, socket, }) => {
         const { content, sendTo } = data;
         const createdBy = socket.credentials?.user?._id;
         console.log({ content, sendTo, createdBy });
         const user = await this.userModel.findOne({
             filter: {
                 _id: mongoose_1.Types.ObjectId.createFromHexString(sendTo),
-                friends: { $in: createdBy }
-            }
+                friends: { $in: createdBy },
+            },
         });
         if (!user) {
             throw new error_reponse_1.NotFoundException("their is no matching friends");
@@ -122,32 +120,37 @@ class ChatService {
         chat = await this.chatModel.findOneAndUpdate({
             filter: {
                 group: { $exists: false },
-                participants: { $all: [mongoose_1.Types.ObjectId.createFromHexString(sendTo), createdBy] }
+                participants: {
+                    $all: [mongoose_1.Types.ObjectId.createFromHexString(sendTo), createdBy],
+                },
             },
             update: {
-                $addToSet: { message: { content, createdBy } }
-            }
+                $addToSet: { message: { content, createdBy } },
+            },
         });
         if (!chat) {
             const [newChat] = (await this.chatModel.create({
                 data: [
                     {
-                        participants: [mongoose_1.Types.ObjectId.createFromHexString(sendTo), createdBy],
+                        participants: [
+                            mongoose_1.Types.ObjectId.createFromHexString(sendTo),
+                            createdBy,
+                        ],
                         createdBy,
-                        message: [{ content, createdBy }]
-                    }
-                ]
+                        message: [{ content, createdBy }],
+                    },
+                ],
             })) || [];
             if (!newChat) {
                 socket.emit("custom_error", "fail to send this message");
             }
             socket.emit("successMessage", { content });
             socket
-                .to(geteway_1.connectedSockets
-                .get(sendTo)).emit("newMessage", { content, from: socket.credentials?.user });
+                .to(geteway_1.connectedSockets.get(sendTo))
+                .emit("newMessage", { content, from: socket.credentials?.user });
         }
     };
-    sendGroupMessage = async ({ data, socket }) => {
+    sendGroupMessage = async ({ data, socket, }) => {
         const { content, groupId } = data;
         const createdBy = socket.credentials?.user?._id;
         console.log({ content, groupId, createdBy });
@@ -155,13 +158,13 @@ class ChatService {
             filter: {
                 _id: mongoose_1.Types.ObjectId.createFromHexString(groupId),
                 group: { $exists: true },
-                participants: { $in: createdBy }
+                participants: { $in: createdBy },
             },
             update: {
                 $addToSet: {
-                    messages: { content, createdBy }
-                }
-            }
+                    messages: { content, createdBy },
+                },
+            },
         });
         if (!group) {
             throw new error_reponse_1.NotFoundException("Fail to find matching group");
@@ -171,14 +174,14 @@ class ChatService {
             .to(group.roomId)
             .emit("newMessage", { content, from: socket.credentials?.user });
     };
-    joinRoomGroup = async ({ data, socket }) => {
+    joinRoomGroup = async ({ data, socket, }) => {
         const checkRoom = await this.chatModel.findOne({
             filter: {
                 participants: {
-                    $in: socket.credentials?.user?._id
+                    $in: socket.credentials?.user?._id,
                 },
-                roomId: data.roomId
-            }
+                roomId: data.roomId,
+            },
         });
         if (!checkRoom) {
             throw new error_reponse_1.NotFoundException("Fail to find matching room");

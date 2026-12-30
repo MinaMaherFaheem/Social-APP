@@ -33,7 +33,6 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.userGQLSchema = void 0;
 const gqlTypes = __importStar(require("./user.types.gql"));
 const gqlArgs = __importStar(require("./user.args.gql"));
 const user_resolver_1 = require("./user.resolver");
@@ -43,9 +42,9 @@ class UserGQLSchema {
     registerQuery = () => {
         return {
             sayHi: {
-                type: gqlTypes.wellcome,
+                type: gqlTypes.welcome,
                 description: "this field return our server welcome message",
-                resolve: this.userResolver.wellcome,
+                resolve: this.userResolver.welcome,
             },
             allUsers: {
                 type: gqlTypes.allUsers,
@@ -69,5 +68,5 @@ class UserGQLSchema {
         };
     };
 }
-exports.userGQLSchema = new UserGQLSchema();
+exports.default = new UserGQLSchema();
 //# sourceMappingURL=user.schema.gql.js.map

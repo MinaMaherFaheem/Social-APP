@@ -1,13 +1,15 @@
-import { GenderEnum } from "../../models";
+import { GenderEnum, HUserDocument } from "../../models";
+import { IAuthGraph } from "../graphql/schema.interface.gql";
 import { IUser } from "./user.service";
 export declare class UserResolver {
     private userService;
     constructor();
-    wellcome: (parent: unknown, args: any) => string;
-    allUsers: (parent: unknown, args: {
+    welcome: (parent: unknown, args: {
         name: string;
+    }, context: IAuthGraph) => Promise<string>;
+    allUsers: (parent: unknown, args: {
         gender: GenderEnum;
-    }) => IUser[];
+    }, context: IAuthGraph) => Promise<HUserDocument[]>;
     search: (parent: unknown, args: {
         email: string;
     }) => {

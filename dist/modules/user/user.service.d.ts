@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { GenderEnum } from "../../models/user.model";
+import { GenderEnum, HUserDocument } from "../../models/user.model";
 export interface IUser {
     id: number;
     name: string;
@@ -26,11 +26,10 @@ export declare class UserService {
     hardDeleteAccount: (req: Request, res: Response) => Promise<Response>;
     logout: (req: Request, res: Response) => Promise<Response>;
     refreshToken: (req: Request, res: Response) => Promise<Response>;
-    wellcome: () => string;
+    welcome: (user: HUserDocument) => string;
     allUsers: (args: {
-        name: string;
         gender: GenderEnum;
-    }) => IUser[];
+    }, authUser: HUserDocument) => Promise<HUserDocument[]>;
     search: (args: {
         email: string;
     }) => {

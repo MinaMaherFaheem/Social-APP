@@ -17,6 +17,8 @@ const node_util_1 = require("node:util");
 const node_stream_1 = require("node:stream");
 const s3_config_1 = require("./utils/multer/s3.config");
 const chat_1 = require("./modules/chat");
+const express_2 = require("graphql-http/lib/use/express");
+const authentication_middleware_1 = require("./middleware/authentication.middleware");
 const createS3WriteStreamPipe = (0, node_util_1.promisify)(node_stream_1.pipeline);
 const limiter = (0, express_rate_limit_1.rateLimit)({
     windowMs: 60 * 60000,
@@ -38,7 +40,7 @@ const bootstarp = async () => {
     app.use("/user", modules_1.userRouter);
     app.use("/post", modules_1.postRouter);
     app.use("/chat", chat_1.chatRouter);
-    app.all("/graphql", createHandlar({ schema: schema }));
+    app.all("/graphql", (0, authentication_middleware_1.authentication)(), (0, express_2.createHandler)({ schema: modules_1.schema, context: (req) => ({ user: req.raw.user }) }));
     app.get("/upload/*path", async (req, res) => {
         const { downloadName, download = "false" } = req.query;
         const { path } = req.params;
